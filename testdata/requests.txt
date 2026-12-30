@@ -1,0 +1,4 @@
+{"id": "r1", "start": "2026-01-01T10:15:00Z", "end": "2026-01-01T10:45:00Z", "input_tokens": 90000, "output_tokens": 600000, "cached_tokens": 0}
+{"id": "r2", "start": "2026-01-01T10:30:00Z", "end": "2026-01-01T11:00:00Z", "input_tokens": 80000, "output_tokens": 400000, "cached_tokens": 20000}
+{"id": "r3", "start": "2026-01-01T11:30:00Z", "end": "2026-01-01T11:45:00Z", "input_tokens": 40000, "output_tokens": 250000, "cached_tokens": 0}
+{"id": "r4", "start": "2026-01-02T09:00:00Z", "end": "2026-01-02T09:01:00Z", "input_tokens": 1000, "output_tokens": 5000, "cached_tokens": 0}

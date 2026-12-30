@@ -1,30 +1,28 @@
 # Architecture
 
-## Purpose
+Package `gogpurentledger`, import path `github.com/Trysac/u1601-go-gpu-rent-ledger`. Data goes one
+way: read, analyze, print.
 
-`github.com/Trysac/u1601-go-gpu-rent-ledger` is a small, dependency-free Go library: Works out what a rented GPU really cost per request and per million tokens, with its start-up and idle time
+| File | Content |
+|---|---|
+| `types.go` | Exported types: input records, figures, report and `LineError`. |
+| `read.go` | `ReadRentals`, `ReadRequests`, the line reader and the decimal parser. |
+| `analyze.go` | `Analyze`: assigns requests to rentals and computes the figures. |
+| `breakeven.go` | `BreakEven` and the price file. |
+| `format.go` | Table, Markdown and JSON output, from the same rounded texts. |
+| `run.go` | `Run`: options, files and exit codes. |
+| `cmd/gpu-rent-ledger/main.go` | Calls `Run`. |
 
-## Shape
+## Design decisions
 
-```text
-caller code --> package gogpurentledger (repository root)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- internal/ (optional private helpers)
-```
-
-- **Public API**: every exported identifier of the root package. Unexported identifiers and
-  `internal/` packages may change without a major version.
-- **Errors**: invalid input returns an error; exported sentinel errors (such as `ErrBlank`) let
-  callers branch with `errors.Is`. The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an interface (`io.Reader` or a small
-  custom one) instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+1. **Exact numbers.** Money, seconds and results are `*big.Rat` and token totals `*big.Int`; see
+   [ADR 0002](decisions/0002-use-rational-arithmetic-for-exact-cost-and-time-calculations.md). Times
+   are subtracted as Unix seconds and nanoseconds, because `time.Duration` stops at 292 years.
+2. **Prices are plain decimals.** Text such as `1/3`, `0x10` or `1e999999999`, which `big.Rat` would
+   accept, is refused. The last one would also need an enormous amount of memory.
+3. **A value that does not exist is nil**, so a rental without output cannot look free.
+4. **A request belongs to the first rental, in input order, that contains it completely.** Otherwise
+   it is an orphan. Splitting a request between rentals would need to guess where its tokens went.
+5. **Figures are formatted once.** The three outputs print the same texts, so they cannot differ.
+6. **The idle limit is only checked when it is given**, and for each rental on its own: an average
+   would hide one idle GPU among busy ones.

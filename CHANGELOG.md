@@ -9,4 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Library and command that compute the exact cost, start-up, busy and idle time of rented GPUs, the
+  cost per request and per million output tokens, and the break-even point against a price per token.
+- Reports as a text table, JSON and Markdown.
 - Initial project structure from the factory utility template.
