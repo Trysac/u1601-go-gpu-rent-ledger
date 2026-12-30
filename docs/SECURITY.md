@@ -2,22 +2,29 @@
 
 ## Threat model
 
-`github.com/Trysac/u1601-go-gpu-rent-ledger` is a pure library without I/O. The main risks are:
+The library parses text and the command reads the files named in its options. It writes only to its
+output, makes no network request and starts no program.
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `go.sum` verification, `govulncheck` in the local gates, Dependabot weekly updates, actions
-  pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: disabled TLS verification, weak crypto, command injection. Mitigation: a
-  `security` gate (gosec, high severity fails, `#nosec` ignored); fix the code instead of silencing
-  it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never use `unsafe` or `os/exec` with untrusted data.
+Defended:
+
+- Malformed input: every bad line is a `*LineError` with its number, and the command exits with 2.
+  Missing token counts, repeated ids and negative numbers are errors, not zeros.
+- Lines longer than 1 MiB are refused before they are parsed, and decimals are limited to 40
+  characters without exponents, so that a short text cannot ask for a huge number.
+- Text from the files cannot change the report: characters that cannot be printed, terminal escape
+  codes among them, are replaced, and Markdown characters are escaped.
+- Supply chain: standard library only, govulncheck, gitleaks, weekly Dependabot updates and GitHub
+  Actions pinned by commit SHA.
+
+Not defended:
+
+- The size of the files is not limited, and all records are kept in memory. The time to assign
+  requests grows with the number of rentals multiplied by the number of requests.
+- The command opens any file its user can read. Do not pass it paths chosen by somebody else.
+- The figures are as true as the input: a request missing from the log appears as idle time.
 
 ## Publishing
 
-Releases are git tags served through the Go module proxy and checksum database. No registry token
-is stored in the repository.
+Releases are git tags. No registry token is stored in the repository.
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+To report a vulnerability, follow [SECURITY.md](../SECURITY.md) in the root of the repository.
